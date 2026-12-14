@@ -110,9 +110,16 @@ applied to a C6 button node running Thread + Matter:
   the Level Control commands.
 - Wired circuits keep the CAN/relay path, the `ha_ready`/ACK arbitration and the single-click
   fallback unchanged.
-- A **Thread border router** is required. It is a dedicated device, not the ESPHome OpenThread
-  border-router mode on an ESP32-C6, which is experimental and shares one 2.4 GHz path with WiFi.
-  The model is an open item.
+- A **Thread border router** is required. It is a dedicated, **Ethernet-attached** device, in line
+  with the controllers (all on Ethernet) and with Home Assistant running as a VM, where a USB
+  dongle would need passthrough and would sit wherever the server is. The choice is an
+  **SMLIGHT SLZB-xU** (PoE), running OpenThread Border Router **on the device itself**, so the
+  border router does not live inside the Home Assistant VM and keeps running when HA is down
+  (which also serves bench criterion 3 below). Home Assistant reaches it through its REST API.
+  Not chosen: the ESPHome OpenThread border-router mode on an ESP32-C6 (experimental, one 2.4 GHz
+  path shared with WiFi); a network-attached radio (RCP) driven by HA's OTBR add-on (the border
+  router would live in the HA VM, and the radio link to it crosses the LAN); the Home Assistant
+  Connect ZBT-2 (USB). The on-device mode still has to prove itself: see open item 1.
 
 ### 2. "Radios off" is narrowed
 
@@ -192,7 +199,15 @@ data for Matter nodes (fabric membership, setup codes) needs a home that is not 
 
 ## Open items
 
-1. **Border router model**: a dedicated device; which one is to be chosen.
+1. **Border router bring-up (SMLIGHT SLZB-xU, on-device OTBR).** As of December 2026 SMLIGHT's
+   changelog marks the on-device mode experimental in stable SLZB-OS (since 3.2.7) and beta in dev
+   builds, with recent dev fixes for deadlocks, a startup hang and IPv6 forwarding. Verify before
+   relying on it: (a) the device limit, raised to 32 "Thread devices" with only 16 tested, and the
+   changelog does not say whether it counts direct children or the whole network, which matters
+   with one router per Matter light; (b) stability over weeks with HA discovering the border router
+   over mDNS; (c) the REST API restricted to the HA host (the device supports an IP allowlist).
+   Fallback if it fails: the Home Assistant Connect ZBT-2 on USB passthrough with HA's OTBR add-on,
+   which topology A tolerates because under A HA down already means Matter lights down.
 2. **Inventory**: which fixtures are Matter over Thread and which stay on relays or CAN actuators.
    This feeds the pending lighting circuit inventory (ADR-0013 open item 4).
 3. **Bench gate** (§3), followed by the ADR that admits or rejects `buttons-c6-matter`.
