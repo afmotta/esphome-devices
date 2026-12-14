@@ -31,6 +31,10 @@ flashed onto every board *before* it goes into a wall and cannot be retrofitted 
 Accepting this ADR is the deliberate choice, made before the first production node is
 installed, to let that option expire — even though it concerns events that may never happen.
 
+**Context §1 amended by [ADR-0026](0026-hybrid-lighting-matter-thread-and-can.md) (2026-12-14):**
+a node built on a Thread/Matter profile (not admitted yet) is reachable and updatable over Thread;
+every other node stays physically-flashed-only, and WiFi-OTA on nodes stays rejected.
+
 ## Context
 
 Three facts collide after the project is declared LIVE:
